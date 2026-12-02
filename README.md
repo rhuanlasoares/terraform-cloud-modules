@@ -44,7 +44,7 @@ Modules do not declare `provider` blocks internally — configure the provider i
 
 ```hcl
 module "aws_network" {
-  source = "git::https://github.com/<your-username>/terraform-cloud-modules.git//modules/aws/network?ref=v1.0.0"
+  source = "git::https://github.com/rhuanlasoares/terraform-cloud-modules.git//modules/aws/network?ref=v1.0.0"
 
   default_tags = {
     managed_by = "terraform"
@@ -116,7 +116,7 @@ Os módulos não declaram blocos `provider` internamente — configure o provide
 
 ```hcl
 module "aws_network" {
-  source = "git::https://github.com/<seu-usuario>/terraform-cloud-modules.git//modules/aws/network?ref=v1.0.0"
+  source = "git::https://github.com/rhuanlasoares/terraform-cloud-modules.git//modules/aws/network?ref=v1.0.0"
 
   default_tags = {
     managed_by = "terraform"
