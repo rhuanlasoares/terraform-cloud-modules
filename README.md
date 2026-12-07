@@ -14,8 +14,12 @@ Collection of reusable, tested Terraform modules for multi-cloud infrastructure 
 
 | Cloud | Module | Description | Documentation |
 | --- | --- | --- | --- |
+| AWS | `iam` | Customer Managed Policies, additive Role/Group policy attachments, and granular ARN-scoped Inline Policies. | [modules/aws/iam](modules/aws/iam/README.md) |
+| AWS | `iam-role` | IAM Roles with declarative Trust Policies (Services, Cross-Account, OIDC) and optional EC2 Instance Profiles. | [modules/aws/iam-role](modules/aws/iam-role/README.md) |
 | AWS | `network` | VPCs, Internet Gateway, Subnets, NAT Gateways (with EIP), and Route Tables/routes. | [modules/aws/network](modules/aws/network/README.md) |
+| GCP | `iam` | Additive IAM bindings (`*_iam_member`) across general (projects, folders) and granular scopes (Artifact Registry, Secret Manager, Storage, Pub/Sub, Service Accounts). | [modules/gcp/iam](modules/gcp/iam/README.md) |
 | GCP | `network` | VPCs, Subnets, Private Services Access (PSA), Cloud Routers, and Cloud NATs. | [modules/gcp/network](modules/gcp/network/README.md) |
+| GCP | `service-account` | GCP Service Accounts with optional additive IAM bindings on each SA (Workload Identity / Impersonation). | [modules/gcp/service-account](modules/gcp/service-account/README.md) |
 
 ### Repository Structure
 
@@ -23,11 +27,15 @@ Collection of reusable, tested Terraform modules for multi-cloud infrastructure 
 terraform-cloud-modules/
 └── modules/
     ├── aws/
+    │   ├── iam/
+    │   ├── iam-role/
     │   └── network/
     │       ├── examples/   # Ready-to-use examples (basic and complete)
     │       └── tests/      # Native unit tests (terraform test)
     └── gcp/
-        └── network/
+        ├── iam/
+        ├── network/
+        └── service-account/
             ├── examples/   # Ready-to-use examples (basic and complete)
             └── tests/      # Native unit tests (terraform test)
 ```
@@ -61,13 +69,10 @@ module "aws_network" {
 Tests use Terraform's native `mock_provider` and can be run without cloud credentials:
 
 ```bash
-# AWS Network
-terraform -chdir=modules/aws/network init -backend=false
-terraform -chdir=modules/aws/network test
-
-# GCP Network
-terraform -chdir=modules/gcp/network init -backend=false
-terraform -chdir=modules/gcp/network test
+# Run validation and tests for any module
+terraform -chdir=modules/<cloud>/<module> init -backend=false
+terraform -chdir=modules/<cloud>/<module> validate
+terraform -chdir=modules/<cloud>/<module> test
 ```
 
 ### License
@@ -86,8 +91,12 @@ Coleção de módulos Terraform reutilizáveis e testados para provisionamento d
 
 | Cloud | Módulo | Descrição | Documentação |
 | --- | --- | --- | --- |
+| AWS | `iam` | Customer Managed Policies, attachments aditivos em Roles/Groups e Inline Policies granulares por ARN. | [modules/aws/iam](modules/aws/iam/README.md#pt-br) |
+| AWS | `iam-role` | IAM Roles com Trust Policies declarativas (Services, Cross-Account, OIDC) e Instance Profiles opcionais para EC2. | [modules/aws/iam-role](modules/aws/iam-role/README.md#pt-br) |
 | AWS | `network` | VPCs, Internet Gateway, Subnets, NAT Gateways (com EIP) e Route Tables/rotas. | [modules/aws/network](modules/aws/network/README.md#pt-br) |
+| GCP | `iam` | Bindings IAM aditivos (`*_iam_member`) em escopos gerais (projetos, pastas) e granulares (Artifact Registry, Secret Manager, Storage, Pub/Sub, Service Accounts). | [modules/gcp/iam](modules/gcp/iam/README.md#pt-br) |
 | GCP | `network` | VPCs, Subnets, Private Services Access (PSA), Cloud Routers e Cloud NATs. | [modules/gcp/network](modules/gcp/network/README.md#pt-br) |
+| GCP | `service-account` | Service Accounts no GCP com permissões IAM aditivas opcionais sobre cada SA (Workload Identity / Impersonation). | [modules/gcp/service-account](modules/gcp/service-account/README.md#pt-br) |
 
 ### Estrutura do repositório
 
@@ -95,11 +104,15 @@ Coleção de módulos Terraform reutilizáveis e testados para provisionamento d
 terraform-cloud-modules/
 └── modules/
     ├── aws/
+    │   ├── iam/
+    │   ├── iam-role/
     │   └── network/
     │       ├── examples/   # Exemplos prontos (basic e complete)
     │       └── tests/      # Testes unitários nativos (terraform test)
     └── gcp/
-        └── network/
+        ├── iam/
+        ├── network/
+        └── service-account/
             ├── examples/   # Exemplos prontos (basic e complete)
             └── tests/      # Testes unitários nativos (terraform test)
 ```
@@ -133,13 +146,10 @@ module "aws_network" {
 Os testes utilizam `mock_provider` nativo do Terraform e podem ser executados sem credenciais de nuvem:
 
 ```bash
-# AWS Network
-terraform -chdir=modules/aws/network init -backend=false
-terraform -chdir=modules/aws/network test
-
-# GCP Network
-terraform -chdir=modules/gcp/network init -backend=false
-terraform -chdir=modules/gcp/network test
+# Execute validação e testes para qualquer módulo
+terraform -chdir=modules/<cloud>/<modulo> init -backend=false
+terraform -chdir=modules/<cloud>/<modulo> validate
+terraform -chdir=modules/<cloud>/<modulo> test
 ```
 
 ### Licença
