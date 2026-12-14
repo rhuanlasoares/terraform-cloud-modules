@@ -42,6 +42,12 @@ module "network" {
           ip_cidr_range            = "10.0.2.0/24"
           private_ip_google_access = true
         }
+        "subnet-proxy-sa" = {
+          region        = "southamerica-east1"
+          ip_cidr_range = "10.129.0.0/23"
+          purpose       = "REGIONAL_MANAGED_PROXY"
+          role          = "ACTIVE"
+        }
       }
 
       psa = {

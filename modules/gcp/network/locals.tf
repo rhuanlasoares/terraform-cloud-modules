@@ -9,7 +9,9 @@ locals {
         project_id               = vpc_config.project_id
         region                   = subnet_config.region
         ip_cidr_range            = subnet_config.ip_cidr_range
-        private_ip_google_access = subnet_config.private_ip_google_access
+        private_ip_google_access = subnet_config.purpose == "PRIVATE" ? coalesce(subnet_config.private_ip_google_access, true) : subnet_config.private_ip_google_access
+        purpose                  = subnet_config.purpose
+        role                     = subnet_config.role
       }
     }
   ]...)

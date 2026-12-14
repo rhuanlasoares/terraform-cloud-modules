@@ -114,3 +114,53 @@ run "falha_nat_sem_router_valido" {
     var.networks
   ]
 }
+
+# Cenário 4: Proxy-Only Subnet para Load Balancer gerenciado regional/interno
+run "cria_proxy_only_subnet" {
+  command = plan
+
+  variables {
+    networks = {
+      "vpc-proxy" = {
+        project_id = "prj-test-123"
+        subnets = {
+          "subnet-proxy-sa" = {
+            region        = "southamerica-east1"
+            ip_cidr_range = "10.129.0.0/23"
+            purpose       = "REGIONAL_MANAGED_PROXY"
+            role          = "ACTIVE"
+          }
+        }
+      }
+    }
+  }
+
+  assert {
+    condition     = google_compute_subnetwork.subnet["vpc-proxy-subnet-proxy-sa"].purpose == "REGIONAL_MANAGED_PROXY" && google_compute_subnetwork.subnet["vpc-proxy-subnet-proxy-sa"].role == "ACTIVE"
+    error_message = "A subnet proxy-only deveria preservar purpose = REGIONAL_MANAGED_PROXY e role = ACTIVE."
+  }
+}
+
+# Cenário 5: Teste negativo (Proxy-Only Subnet sem role)
+run "falha_proxy_subnet_sem_role" {
+  command = plan
+
+  variables {
+    networks = {
+      "vpc-proxy-invalid" = {
+        project_id = "prj-test-123"
+        subnets = {
+          "subnet-proxy-sa" = {
+            region        = "southamerica-east1"
+            ip_cidr_range = "10.129.0.0/23"
+            purpose       = "REGIONAL_MANAGED_PROXY"
+          }
+        }
+      }
+    }
+  }
+
+  expect_failures = [
+    var.networks
+  ]
+}

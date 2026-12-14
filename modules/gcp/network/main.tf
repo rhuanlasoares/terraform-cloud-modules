@@ -18,6 +18,8 @@ resource "google_compute_subnetwork" "subnet" {
   network                  = google_compute_network.vpc[each.value.network_name].id
   ip_cidr_range            = each.value.ip_cidr_range
   private_ip_google_access = each.value.private_ip_google_access
+  purpose                  = each.value.purpose
+  role                     = each.value.role
 }
 
 # 3. Private Services Access (Alocação de IP)

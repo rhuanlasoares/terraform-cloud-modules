@@ -18,7 +18,9 @@ variable "networks" {
     subnets = optional(map(object({
       region                   = string
       ip_cidr_range            = string
-      private_ip_google_access = optional(bool, true)
+      private_ip_google_access = optional(bool, null)
+      purpose                  = optional(string, "PRIVATE")
+      role                     = optional(string, null)
     })), {})
 
     # Private Services Access (opcional, default nulo)
@@ -63,5 +65,17 @@ variable "networks" {
       ]
     ]))
     error_message = "Erro de configuração: O Cloud NAT deve estar na mesma região ('region') do Cloud Router referenciado."
+  }
+
+  # Validação 3: Valida purpose e role das subnets (ex.: Proxy-Only Subnets para Regional/Internal Managed ALB)
+  validation {
+    condition = alltrue(flatten([
+      for vpc_name, vpc in var.networks : [
+        for sub_name, sub in vpc.subnets :
+        contains(["PRIVATE", "REGIONAL_MANAGED_PROXY", "GLOBAL_MANAGED_PROXY", "PRIVATE_SERVICE_CONNECT", "PEER_MIGRATION"], sub.purpose) &&
+        (contains(["REGIONAL_MANAGED_PROXY", "GLOBAL_MANAGED_PROXY"], sub.purpose) ? (sub.role != null && contains(["ACTIVE", "BACKUP"], sub.role) && sub.private_ip_google_access != true) : true)
+      ]
+    ]))
+    error_message = "Erro de configuração: Subnets com purpose 'REGIONAL_MANAGED_PROXY' ou 'GLOBAL_MANAGED_PROXY' exigem 'role' ('ACTIVE' ou 'BACKUP') e não devem habilitar 'private_ip_google_access = true'."
   }
 }
