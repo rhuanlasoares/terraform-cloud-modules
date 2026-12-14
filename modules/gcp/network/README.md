@@ -15,7 +15,7 @@ Terraform module to provision one or more Google Cloud (GCP) VPCs with optional 
 | Resource | Description | Creation |
 | --- | --- | --- |
 | `google_compute_network` | Creates each VPC declared in `var.networks`. | Required (per entry in `networks`) |
-| `google_compute_subnetwork` | Creates regional subnets with configurable Private Google Access. | Optional (`subnets`) |
+| `google_compute_subnetwork` | Creates regional subnets with configurable Private Google Access and optional `purpose`/`role` (e.g. `REGIONAL_MANAGED_PROXY` proxy-only subnets). | Optional (`subnets`) |
 | `google_compute_global_address` | Reserves an internal IP range for Private Services Access (VPC Peering). | Optional (`psa != null`) |
 | `google_service_networking_connection` | Establishes peering with `servicenetworking.googleapis.com`. | Optional (`psa != null`) |
 | `google_compute_router` | Creates regional Cloud Routers with BGP configuration (ASN). | Optional (`routers`) |
@@ -34,6 +34,7 @@ Among the resources in this module, only `google_compute_global_address` support
 The `networks` variable automatically validates at plan time:
 - Every Cloud NAT (`nats`) must reference a `router_name` declared in `routers` within the same VPC.
 - Every Cloud NAT must be in the same `region` as its referenced Cloud Router.
+- Subnets with `purpose` set to `REGIONAL_MANAGED_PROXY` or `GLOBAL_MANAGED_PROXY` must define `role` (`ACTIVE` or `BACKUP`) and cannot set `private_ip_google_access = true`.
 
 ### Usage
 
@@ -124,7 +125,7 @@ Módulo Terraform para provisionar uma ou mais VPCs no Google Cloud (GCP) com su
 | Recurso | Descrição | Criação |
 | --- | --- | --- |
 | `google_compute_network` | Cria cada VPC declarada em `var.networks`. | Obrigatório (por item em `networks`) |
-| `google_compute_subnetwork` | Cria subnets regionais com Private Google Access configurável. | Opcional (`subnets`) |
+| `google_compute_subnetwork` | Cria subnets regionais com Private Google Access configurável e suporte opcional a `purpose`/`role` (ex.: `REGIONAL_MANAGED_PROXY` para proxy-only subnets). | Opcional (`subnets`) |
 | `google_compute_global_address` | Reserva o bloco IP interno para Private Services Access (VPC Peering). | Opcional (`psa != null`) |
 | `google_service_networking_connection` | Estabelece o peering com `servicenetworking.googleapis.com`. | Opcional (`psa != null`) |
 | `google_compute_router` | Cria Cloud Routers regionais com configuração BGP (ASN). | Opcional (`routers`) |
@@ -143,6 +144,7 @@ Entre os recursos deste módulo, apenas `google_compute_global_address` possui o
 A variável `networks` valida automaticamente em tempo de plano:
 - Todo Cloud NAT (`nats`) deve referenciar um `router_name` declarado em `routers` na mesma VPC.
 - Todo Cloud NAT deve estar na mesma `region` do Cloud Router referenciado.
+- Subnets com `purpose` igual a `REGIONAL_MANAGED_PROXY` ou `GLOBAL_MANAGED_PROXY` exigem `role` (`ACTIVE` ou `BACKUP`) e não devem habilitar `private_ip_google_access = true`.
 
 ### Como usar
 
