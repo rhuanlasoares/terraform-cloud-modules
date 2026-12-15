@@ -53,7 +53,6 @@ jobs:
         module: ${{ fromJson(needs.prepare.outputs.modules) }}
 
     env:
-      TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/terraform-plugins
       TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE: "true"
 
     steps:
@@ -66,16 +65,20 @@ jobs:
           terraform_wrapper: false
           terraform_version: "1.14.7"
 
+      - name: Configure Terraform plugin cache
+        run: |
+          mkdir -p "$RUNNER_TEMP/terraform-plugins"
+          echo "TF_PLUGIN_CACHE_DIR=$RUNNER_TEMP/terraform-plugins" >> "$GITHUB_ENV"
+
       - name: Cache Terraform plugins
         uses: actions/cache@v5
         with:
-          path: ${{ env.TF_PLUGIN_CACHE_DIR }}
+          path: ${{ runner.temp }}/terraform-plugins
           key: tf-plugins-${{ runner.os }}-${{ hashFiles(format('{0}/versions.tf', matrix.module)) }}
 
       - name: Validate and test module
         run: |
           set -euo pipefail
-          mkdir -p "$TF_PLUGIN_CACHE_DIR"
           echo "::group::Module: ${{ matrix.module }}"
           terraform -chdir="${{ matrix.module }}" init -backend=false -input=false
           terraform -chdir="${{ matrix.module }}" validate
@@ -88,7 +91,6 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          mkdir -p "$TF_PLUGIN_CACHE_DIR"
           for ex in "${{ matrix.module }}"/examples/*; do
             if [ -d "$ex" ]; then
               echo "::group::Example: $ex"
