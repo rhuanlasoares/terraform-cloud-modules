@@ -60,11 +60,18 @@ terraform-cloud-modules/
             └── tests/      # Native unit tests (terraform test)
 ```
 
-### Requirements
+### Requirements & Versioning
 
-- Terraform `>= 1.7.0`
-- `hashicorp/aws` provider `~> 6.0` (for AWS modules)
-- `hashicorp/google` provider `~> 8.0` (for GCP modules)
+| Tool / Provider | Constraint | Notes |
+| --- | --- | --- |
+| `terraform` | `= 1.14.7` | Exact CLI version pinned across all modules, `examples/`, and [ci.yml](.github/workflows/ci.yml). |
+| `hashicorp/aws` | `~> 6.75.0` | Accepts `6.75.x` patch releases for AWS modules. |
+| `hashicorp/google` | `~> 8.12.0` | Accepts `8.12.x` patch releases for GCP modules. |
+
+> **Versioning notes:**
+> - **Exact Terraform CLI version (`= 1.14.7`)**: Modules and examples require Terraform `1.14.7` (matching the CI runner). Running with another CLI version (e.g., `1.17.x`) will fail `required_version` checks unless you switch your CLI via `tfenv`/`asdf` or update the constraint.
+> - **Patch-level provider constraints (`~> 6.75.0` / `~> 8.12.0`)**: The pessimistic operator `~>` with three segments locks the minor version (`6.75.x` on AWS, `8.12.x` on GCP) and only allows patch updates. If a local `.terraform.lock.hcl` points to an older version, run `terraform init -backend=false -upgrade` when testing.
+> - **No internal `provider` blocks**: Modules only declare `required_version` and `required_providers` — configure `provider "aws"` / `provider "google"` in your root module.
 
 ### Usage
 
@@ -89,8 +96,8 @@ module "aws_network" {
 Tests use Terraform's native `mock_provider` and can be run without cloud credentials:
 
 ```bash
-# Run validation and tests for any module
-terraform -chdir=modules/<cloud>/<module> init -backend=false
+# Run validation and tests for any module (add -upgrade if refreshing a local lockfile)
+terraform -chdir=modules/<cloud>/<module> init -backend=false -upgrade
 terraform -chdir=modules/<cloud>/<module> validate
 terraform -chdir=modules/<cloud>/<module> test
 ```
@@ -157,11 +164,18 @@ terraform-cloud-modules/
             └── tests/      # Testes unitários nativos (terraform test)
 ```
 
-### Requisitos
+### Requisitos e Versionamento
 
-- Terraform `>= 1.7.0`
-- Provider `hashicorp/aws` `~> 6.0` (para módulos AWS)
-- Provider `hashicorp/google` `~> 8.0` (para módulos GCP)
+| Ferramenta / Provider | Restrição | Observações |
+| --- | --- | --- |
+| `terraform` | `= 1.14.7` | Versão exata da CLI fixada em todos os módulos, `examples/` e no [ci.yml](.github/workflows/ci.yml). |
+| `hashicorp/aws` | `~> 6.75.0` | Aceita apenas atualizações de patch (`6.75.x`) nos módulos AWS. |
+| `hashicorp/google` | `~> 8.12.0` | Aceita apenas atualizações de patch (`8.12.x`) nos módulos GCP. |
+
+> **Notas sobre versionamento:**
+> - **Versão exata do Terraform (`= 1.14.7`)**: Todos os módulos e exemplos exigem exatamente o Terraform `1.14.7` (mesma versão do runner de CI). Executar com outra versão da CLI gera erro de `Unsupported Terraform Core version`, a menos que você alterne a versão local (`tfenv`/`asdf`) ou ajuste o `required_version`.
+> - **Restrições por patch nos providers (`~> 6.75.0` / `~> 8.12.0`)**: O operador `~>` com três dígitos trava a versão minor (`6.75.x` na AWS e `8.12.x` no GCP), permitindo apenas patches. Se houver um `.terraform.lock.hcl` antigo localmente, use `terraform init -backend=false -upgrade` ao testar.
+> - **Sem blocos `provider` internos**: Os módulos declaram apenas `required_version` e `required_providers` — configure `provider "aws"` e `provider "google"` no módulo raiz.
 
 ### Como consumir um módulo
 
@@ -186,8 +200,8 @@ module "aws_network" {
 Os testes utilizam `mock_provider` nativo do Terraform e podem ser executados sem credenciais de nuvem:
 
 ```bash
-# Execute validação e testes para qualquer módulo
-terraform -chdir=modules/<cloud>/<modulo> init -backend=false
+# Execute validação e testes para qualquer módulo (use -upgrade se já houver lockfile local)
+terraform -chdir=modules/<cloud>/<modulo> init -backend=false -upgrade
 terraform -chdir=modules/<cloud>/<modulo> validate
 terraform -chdir=modules/<cloud>/<modulo> test
 ```

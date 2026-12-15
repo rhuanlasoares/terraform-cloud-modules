@@ -36,8 +36,8 @@ See ready-to-use examples:
 
 | Name | Version |
 | --- | --- |
-| `terraform` | `>= 1.7.0` |
-| `hashicorp/google` | `~> 8.0` |
+| `terraform` | `= 1.14.7` |
+| `hashicorp/google` | `~> 8.12.0` |
 
 ### Inputs
 
@@ -98,8 +98,8 @@ Veja exemplos prontos em:
 
 | Nome | Versão |
 | --- | --- |
-| `terraform` | `>= 1.7.0` |
-| `hashicorp/google` | `~> 8.0` |
+| `terraform` | `= 1.14.7` |
+| `hashicorp/google` | `~> 8.12.0` |
 
 ### Inputs
 
