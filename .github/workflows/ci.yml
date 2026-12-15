@@ -17,9 +17,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  terraform-ci:
-    name: Format, Validate & Test
+  prepare:
+    name: Format & Discover Modules
     runs-on: ubuntu-latest
+    outputs:
+      modules: ${{ steps.discover.outputs.modules }}
 
     steps:
       - name: Checkout repository
@@ -29,31 +31,65 @@ jobs:
         uses: hashicorp/setup-terraform@v4
         with:
           terraform_wrapper: false
+          terraform_version: "1.14.7"
 
       - name: Check Terraform formatting
         run: terraform fmt -check -recursive
 
-      - name: Validate and test modules
+      - name: Discover modules
+        id: discover
         run: |
-          set -euo pipefail
-          shopt -s nullglob
-          for dir in modules/*/*; do
-            if [ -d "$dir" ]; then
-              echo "::group::Module: $dir"
-              terraform -chdir="$dir" init -backend=false -input=false
-              terraform -chdir="$dir" validate
-              if [ -d "$dir/tests" ]; then
-                terraform -chdir="$dir" test
-              fi
-              echo "::endgroup::"
-            fi
-          done
+          modules=$(find modules -mindepth 2 -maxdepth 2 -type d | sort | jq -R -s -c '[split("\n")[] | select(length > 0)]')
+          echo "modules=$modules" >> "$GITHUB_OUTPUT"
 
-      - name: Validate examples
+  module-ci:
+    name: Module (${{ matrix.module }})
+    needs: prepare
+    if: ${{ needs.prepare.outputs.modules != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJson(needs.prepare.outputs.modules) }}
+
+    env:
+      TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/terraform-plugins
+      TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+          terraform_version: "1.14.7"
+
+      - name: Cache Terraform plugins
+        uses: actions/cache@v5
+        with:
+          path: ${{ env.TF_PLUGIN_CACHE_DIR }}
+          key: tf-plugins-${{ runner.os }}-${{ hashFiles(format('{0}/versions.tf', matrix.module)) }}
+
+      - name: Validate and test module
+        run: |
+          set -euo pipefail
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          echo "::group::Module: ${{ matrix.module }}"
+          terraform -chdir="${{ matrix.module }}" init -backend=false -input=false
+          terraform -chdir="${{ matrix.module }}" validate
+          if [ -d "${{ matrix.module }}/tests" ]; then
+            terraform -chdir="${{ matrix.module }}" test
+          fi
+          echo "::endgroup::"
+
+      - name: Validate module examples
         run: |
           set -euo pipefail
           shopt -s nullglob
-          for ex in modules/*/*/examples/*; do
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          for ex in "${{ matrix.module }}"/examples/*; do
             if [ -d "$ex" ]; then
               echo "::group::Example: $ex"
               terraform -chdir="$ex" init -backend=false -input=false

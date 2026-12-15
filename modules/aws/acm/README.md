@@ -33,8 +33,8 @@ See ready-to-use examples:
 
 | Name | Version |
 | --- | --- |
-| `terraform` | `>= 1.7.0` |
-| `hashicorp/aws` | `~> 6.0` |
+| `terraform` | `= 1.14.7` |
+| `hashicorp/aws` | `~> 6.75.0` |
 
 ### Inputs
 
@@ -88,8 +88,8 @@ Veja exemplos prontos em:
 
 | Nome | Versão |
 | --- | --- |
-| `terraform` | `>= 1.7.0` |
-| `hashicorp/aws` | `~> 6.0` |
+| `terraform` | `= 1.14.7` |
+| `hashicorp/aws` | `~> 6.75.0` |
 
 ### Inputs
 
